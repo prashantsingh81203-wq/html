@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background: #e0f2fe;
+    }
+    .card {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 300px;
+    }
+    input {
+      padding: 8px;
+      width: 65%;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      padding: 8px 12px;
+      border: none;
+      background: #0284c7;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .temp { font-size: 2.5rem; font-weight: bold; margin: 15px 0; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Weather</h2>
+  <input type="text" id="city" placeholder="Enter city (e.g., Lucknow)">
+  <button onclick="getWeather()">Search</button>
+  <div id="result"></div>
+</div>
+
+<script>
+  async function getWeather() {
+    const city = document.getElementById('city').value;
+    const resultDiv = document.getElementById('result');
+    if (!city) return;
+
+    resultDiv.innerHTML = '<p>Loading...</p>';
+
+    try {
+      // 1. Convert city name to coordinates
+      const geoRes = await fetch(`https://open-meteo.com{encodeURIComponent(city)}&count=1`);
+      const geoData = await geoRes.json();
+      if (!geoData.results) {
+        resultDiv.innerHTML = '<p>City not found.</p>';
+        return;
+      }
+
+      const { latitude, longitude, name, country } = geoData.results[0];
+
+      // 2. Fetch current weather
+      const weatherRes = await fetch(`https://open-meteo.com{latitude}&longitude=${longitude}&current_weather=true`);
+      const weatherData = await weatherRes.json();
+      const { temperature, windspeed } = weatherData.current_weather;
+
+      resultDiv.innerHTML = `
+        <h3>${name}, ${country}</h3>
+        <div class="temp">${temperature}°C</div>
+        <p>Wind Speed: ${windspeed} km/h</p>
+      `;
+    } catch (error) {
+      resultDiv.innerHTML = '<p>Error fetching weather data.</p>';
+    }
+  }
+</script>
+
+</body>
+</html>

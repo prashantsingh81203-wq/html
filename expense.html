@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>hisaab-kitaab</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+      color: #222;
+    }
+    .container {
+      max-width: 650px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    h1 {
+      margin-top: 0;
+      text-align: center;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .card {
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .income { background: #e6f7ed; color: #137333; }
+    .expense { background: #fce8e6; color: #c5221f; }
+    .balance { background: #e8f0fe; color: #1967d2; }
+    form {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    input, select, button {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    button {
+      background: #1967d2;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover { background: #1557b0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+    }
+    .amt-income { color: #137333; font-weight: bold; }
+    .amt-expense { color: #c5221f; font-weight: bold; }
+    .del-btn {
+      background: #dc3545;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+    .del-btn:hover { background: #b02a37; }
+    @media (max-width: 600px) {
+      .summary, form { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Hisab Kitab</h1>
+
+    <div class="summary">
+      <div class="card income">Aaya (Income): ₹<span id="totalIncome">0</span></div>
+      <div class="card expense">Kharcha (Expense): ₹<span id="totalExpense">0</span></div>
+      <div class="card balance">Baki (Balance): ₹<span id="balance">0</span></div>
+    </div>
+
+    <form id="hisabForm">
+      <input type="text" id="desc" placeholder="Detail (jaise: Ration, Salary)" required />
+      <input type="number" id="amount" placeholder="Amount (₹)" min="1" step="any" required />
+      <select id="type">
+        <option value="income">Aaya (+)</option>
+        <option value="expense">Kharcha (-)</option>
+      </select>
+      <button type="submit">Add</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Detail</th>
+          <th>Type</th>
+          <th>Amount</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="hisabList"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const form = document.getElementById("hisabForm");
+    const descInput = document.getElementById("desc");
+    const amountInput = document.getElementById("amount");
+    const typeInput = document.getElementById("type");
+    const listEl = document.getElementById("hisabList");
+
+    let entries = JSON.parse(localStorage.getItem("hisabEntries")) || [];
+
+    function saveAndRender() {
+      localStorage.setItem("hisabEntries", JSON.stringify(entries));
+      render();
+    }
+
+    function render() {
+      listEl.innerHTML = "";
+      let income = 0;
+      let expense = 0;
+
+      entries.forEach((item, index) => {
+        if (item.type === "income") income += item.amount;
+        else expense += item.amount;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${item.desc}</td>
+          <td>${item.type === "income" ? "Aaya" : "Kharcha"}</td>
+          <td class="${item.type === "income" ? "amt-income" : "amt-expense"}">
+            ${item.type === "income" ? "+" : "-"}₹${item.amount}
+          </td>
+          <td><button class="del-btn" onclick="deleteEntry(${index})">Delete</button></td>
+        `;
+        listEl.appendChild(tr);
+      });
+
+      document.getElementById("totalIncome").textContent = income;
+      document.getElementById("totalExpense").textContent = expense;
+      document.getElementById("balance").textContent = income - expense;
+    }
+
+    function deleteEntry(index) {
+      entries.splice(index, 1);
+      saveAndRender();
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const desc = descInput.value.trim();
+      const amount = parseFloat(amountInput.value);
+      const type = typeInput.value;
+
+      if (!desc || isNaN(amount) || amount <= 0) return;
+
+      entries.unshift({ desc, amount, type });
+      form.reset();
+      saveAndRender();
+    });
+
+    render();
+  </script>
+</body>
+</html>
