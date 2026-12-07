@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Grade Evaluator</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f7f6; display: flex; justify-content: center; padding: 40px; }
+    .card { background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 320px; }
+    input { width: 100%; padding: 8px; margin: 8px 0; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+    button { width: 100%; padding: 10px; background: #0056b3; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    button:hover { background: #004494; }
+    #output { margin-top: 15px; font-weight: bold; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Marks Calculator</h2>
+    <input type="number" id="sub1" placeholder="English (0-100)" min="0" max="100">
+    <input type="number" id="sub2" placeholder="Science (0-100)" min="0" max="100">
+    <input type="number" id="sub3" placeholder="History (0-100)" min="0" max="100">
+    <input type="number" id="sub4" placeholder="Computer (0-100)" min="0" max="100">
+    <button onclick="evaluateScore()">Compute Result</button>
+    <div id="output"></div>
+  </div>
+
+  <script>
+    function evaluateScore() {
+      const ids = ['sub1', 'sub2', 'sub3', 'sub4'];
+      let sum = 0;
+
+      for (let id of ids) {
+        let val = parseFloat(document.getElementById(id).value);
+        if (isNaN(val) || val < 0 || val > 100) {
+          document.getElementById('output').style.color = 'crimson';
+          document.getElementById('output').textContent = 'Enter valid scores between 0 and 100.';
+          return;
+        }
+        sum += val;
+      }
+
+      const avg = (sum / 400) * 100;
+      let letter = avg >= 90 ? 'A' : avg >= 80 ? 'B' : avg >= 70 ? 'C' : avg >= 60 ? 'D' : 'F';
+      const status = avg >= 60 ? 'Passed' : 'Failed';
+
+      const out = document.getElementById('output');
+      out.style.color = avg >= 60 ? 'green' : 'crimson';
+      out.innerHTML = `Total: ${sum}/400 (${avg.toFixed(1)}%)<br>Grade: ${letter} — ${status}`;
+    }
+  </script>
+</body>
+</html>
